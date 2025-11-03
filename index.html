@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Generador de Integradores 🔧</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- Bootstrap -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Bootstrap Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+  />
+  <style>
+    :root {
+      --brand: #C8005F /* tono de la imagen */
+    }
+    .bg-brand { background-color: var(--brand) !important; }
+    .text-brand { color: var(--brand) !important; }
+    .icon-circle {
+      width: 42px;
+      height: 42px;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    footer {
+      background: #111;
+      color: #ddd;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+<!-- BARRA SUPERIOR -->
+<nav class="navbar navbar-dark bg-brand mb-0">
+  <div class="container-fluid d-flex align-items-center gap-3">
+    <span class="navbar-brand mb-0 h1 d-flex align-items-center gap-2">
+      <span class="icon-circle"><i class="bi bi-mortarboard"></i></span>
+      Integradores docentes · 18 semanas
+    </span>
+  </div>
+</nav>
+
+
+<div class="container my-4 mb-5">
+  <div class="row g-4">
+    <!-- FORM -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title d-flex align-items-center gap-2">
+            <i class="bi bi-magic"></i> Generar integrador con IA
+          </h5>
+          <p class="text-muted mb-3">Describe el grupo y la IA propone el tema, las tablas y los 3 momentos.</p>
+
+          <div class="mb-2">
+            <label class="form-label">Contexto del grupo</label>
+            <textarea id="intContexto" class="form-control" rows="2"
+              placeholder="Grupo Back2 miércoles, nivel intermedio, trabajan con Trello."></textarea>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label">Resultado de aprendizaje esperado</label>
+            <textarea id="intResultado" class="form-control" rows="2"
+              placeholder="Desarrolla una app web con React y Spring Boot que gestione procesos académicos."></textarea>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label d-block">Materias involucradas</label>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" value="React" id="mReact" checked>
+              <label class="form-check-label" for="mReact">React</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" value="Spring Boot" id="mSpring">
+              <label class="form-check-label" for="mSpring">Spring Boot</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" value="Nuevas Tecnologías (Python–Pandas)" id="mPython">
+              <label class="form-check-label" for="mPython">Nuevas Tecnologías (Python–Pandas)</label>
+            </div>
+            <small class="text-muted">Marca solo lo que usará el grupo.</small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Semana objetivo</label>
+            <input id="intSemana" type="number" min="1" max="18" value="18" class="form-control" />
+          </div>
+
+          <button id="btnGenerar" class="btn btn-brand w-100" style="background: var(--brand); border: none;">
+            <i class="bi bi-stars"></i> Generar con IA
+          </button>
+
+          <p id="iaStatus" class="mt-3 small text-muted"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTADO IA -->
+    <div class="col-lg-8">
+      <div id="iaCard" class="card shadow-sm d-none">
+        <div class="card-body">
+          <h5 class="card-title d-flex align-items-center gap-2">
+            <i class="bi bi-clipboard-check text-brand"></i>
+            <span id="iaNombreProyecto">Proyecto generado</span>
+            <span class="badge bg-success ms-auto" id="badgeMomento">18 semanas</span>
+          </h5>
+          <p class="mb-2 text-muted" id="iaDescripcionProyecto"></p>
+
+          <p class="text-muted mb-3" id="iaResumen"></p>
+
+          <div id="iaTablasWrapper" class="mb-3"></div>
+
+          <h6 class="d-flex align-items-center gap-2">
+            <i class="bi bi-lightbulb"></i> Oportunidades / ajustes por docente
+          </h6>
+          <ul id="iaOportunidades"></ul>
+
+          <hr />
+
+          <h6 class="d-flex align-items-center gap-2">
+            <i class="bi bi-diagram-3"></i> Plan por momentos
+          </h6>
+          <div id="iaMomentos" class="row g-3">
+            <!-- se inyecta desde JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTADO DE INTEGRADORES LOCALES -->
+      <div class="card mt-4">
+        <div class="card-body">
+          <h6 class="d-flex align-items-center gap-2">
+            <i class="bi bi-clock-history"></i> Integradores guardados en sesión
+          </h6>
+          <table class="table table-sm" id="tablaIntegradores">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Materias</th>
+                <th>Semana</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyIntegradores">
+              <!-- se llena desde JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+  body {
+    margin-bottom: 70px;
+  }
+  footer {
+    background: #555; /* gris claro */
+    color: #fff;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    z-index: 99;
+  }
+</style>
+
+<footer class="py-3 text-center">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <span>Plataforma de IA para diseño rápido de proyectos integradores. Genera contexto, propone modelo de datos y alinea submódulos en 3 momentos.</span>
+    <br>
+    <span class="fw-semibold">Docente: Juan José Gallego Mesa · Escuela de Nuevas Tecnologías</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
